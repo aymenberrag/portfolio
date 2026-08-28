@@ -1,9 +1,18 @@
 import { FeaturedProjectCard } from "@/components/FeaturedProjectCard";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SectionLabel } from "@/components/SectionLabel";
-import { featuredProjects, secondaryProjects } from "@/data/projects";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { SkeletonCard } from "@/components/SkeletonCard";
+import { useProjectsQuery } from "@/hooks/usePublicContent";
 
 export function Projects() {
+  const { data: projects, isLoading, isError } = useProjectsQuery();
+
+  const featured = (projects ?? []).filter((p) => p.featured).sort((a, b) => a.priority - b.priority);
+  const secondary = (projects ?? [])
+    .filter((p) => !p.featured)
+    .sort((a, b) => a.priority - b.priority);
+
   return (
     <section id="projects" className="relative px-6 py-28">
       <div className="mx-auto max-w-6xl">
@@ -16,16 +25,41 @@ export function Projects() {
           data modeling, and where relevant, an AI layer kept off the client.
         </p>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
-          {featuredProjects.map((project, i) => (
-            <FeaturedProjectCard key={project.id} project={project} index={i + 1} />
-          ))}
-        </div>
+        {isLoading && (
+          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+            <SkeletonCard className="h-64" />
+            <SkeletonCard className="h-64" />
+          </div>
+        )}
 
-        {secondaryProjects.length > 0 && (
+        {isError && (
+          <p className="mt-14 rounded-lg border border-border bg-surface/40 p-6 text-sm text-ink-muted">
+            Couldn't load projects right now — the API may be unreachable. Try refreshing.
+          </p>
+        )}
+
+        {!isLoading && !isError && projects && projects.length === 0 && (
+          <p className="mt-14 rounded-lg border border-dashed border-border p-8 text-center text-sm text-ink-faint">
+            No published projects yet.
+          </p>
+        )}
+
+        {!isLoading && !isError && featured.length > 0 && (
+          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+            {featured.map((project, i) => (
+              <ScrollReveal key={project.id} delay={i * 0.08}>
+                <FeaturedProjectCard project={project} index={i + 1} />
+              </ScrollReveal>
+            ))}
+          </div>
+        )}
+
+        {!isLoading && !isError && secondary.length > 0 && (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {secondaryProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+            {secondary.map((project, i) => (
+              <ScrollReveal key={project.id} delay={i * 0.06}>
+                <ProjectCard project={project} />
+              </ScrollReveal>
             ))}
           </div>
         )}

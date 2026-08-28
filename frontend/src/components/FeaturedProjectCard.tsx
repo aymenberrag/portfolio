@@ -1,8 +1,8 @@
-import type { Project } from "@/data/projects";
+import type { Project } from "@/types/content";
 
 export function FeaturedProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <article className="panel-corners group relative overflow-hidden rounded-lg border border-border bg-surface/60 p-8 transition-colors hover:border-signal-dim">
+    <article className="panel-corners group relative overflow-hidden rounded-lg border border-border bg-surface/60 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-signal-dim hover:shadow-[0_12px_40px_-12px_rgba(94,234,212,0.15)]">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">

@@ -82,3 +82,37 @@ export function askAboutAymen(payload: AskPayload) {
 export function checkHealth() {
   return request<{ status: string }>("/api/health");
 }
+
+// --- Public content reads (feeds the now-dynamic public portfolio) ----
+
+export function getProjects() {
+  return request<import("@/types/content").Project[]>("/api/projects");
+}
+
+export function getSkills() {
+  return request<import("@/types/content").Skill[]>("/api/skills");
+}
+
+export function getExperience() {
+  return request<import("@/types/content").Experience[]>("/api/experience");
+}
+
+export function getEducation() {
+  return request<import("@/types/content").Education[]>("/api/education");
+}
+
+export function getServices() {
+  return request<import("@/types/content").Service[]>("/api/services");
+}
+
+export function getSocials() {
+  return request<import("@/types/content").SocialLink[]>("/api/socials");
+}
+
+export function getProfile() {
+  return request<import("@/types/content").Profile>("/api/profile");
+}
+
+export function getSiteSettings() {
+  return request<import("@/types/content").SiteSettings>("/api/settings");
+}

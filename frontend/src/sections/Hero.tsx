@@ -2,11 +2,23 @@ import { motion } from "framer-motion";
 import { MagneticButton } from "@/components/MagneticButton";
 import { site } from "@/data/site";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useProfileQuery } from "@/hooks/usePublicContent";
 
 const stackRows = [site.stack.frontend, site.stack.backend, site.stack.data];
 
+function pick(value: string | null | undefined, fallback: string) {
+  return value && value.trim().length > 0 ? value : fallback;
+}
+
 export function Hero() {
   const reducedMotion = useReducedMotion();
+  const { data: profile } = useProfileQuery();
+
+  const name = pick(profile?.name, site.name);
+  const title = pick(profile?.title, site.role);
+  const introduction = pick(profile?.introduction, site.tagline);
+  const availability = pick(profile?.availability, site.availability);
+
   const fadeUp = (delay: number) =>
     reducedMotion
       ? {}
@@ -30,22 +42,22 @@ export function Hero() {
           {...fadeUp(0)}
           className="mb-6 font-mono text-xs uppercase tracking-[0.3em] text-signal"
         >
-          {site.availability}
+          {availability}
         </motion.p>
 
         <motion.h1
           {...fadeUp(0.08)}
           className="font-[var(--font-display)] text-5xl font-medium leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl"
         >
-          {site.name}
-          <span className="block text-ink-muted">{site.role}</span>
+          {name}
+          <span className="block text-ink-muted">{title}</span>
         </motion.h1>
 
         <motion.p
           {...fadeUp(0.16)}
           className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted"
         >
-          {site.summary}
+          {introduction}
         </motion.p>
 
         <motion.div {...fadeUp(0.24)} className="mt-10 flex flex-wrap items-center gap-4">

@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
+import { useProfileQuery } from "@/hooks/usePublicContent";
 
 const links = [
   { href: "#architecture", label: "Architecture" },
   { href: "#projects", label: "Projects" },
   { href: "#skills", label: "Skills" },
+  { href: "#experience", label: "Experience" },
   { href: "#contact", label: "Contact" },
 ];
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const { data: profile } = useProfileQuery();
+  const name = profile?.name && profile.name.trim().length > 0 ? profile.name : site.name;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -32,7 +36,7 @@ export function Nav() {
             className="inline-block h-2 w-2 animate-pulse-signal rounded-full bg-signal"
             aria-hidden
           />
-          {site.name}
+          {name}
         </a>
         <ul className="hidden items-center gap-8 font-mono text-sm text-ink-muted md:flex">
           {links.map((link) => (

@@ -3,7 +3,7 @@ import { ApiError, submitContact } from "@/lib/api";
 import { MagneticButton } from "@/components/MagneticButton";
 import { SectionLabel } from "@/components/SectionLabel";
 import { site } from "@/data/site";
-import { socials } from "@/data/socials";
+import { useProfileQuery, useSocialsQuery } from "@/hooks/usePublicContent";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -13,6 +13,9 @@ export function Contact() {
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const { data: socials } = useSocialsQuery();
+  const { data: profile } = useProfileQuery();
+  const location = profile?.location && profile.location.trim().length > 0 ? profile.location : site.location;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +38,7 @@ export function Contact() {
   return (
     <section id="contact" className="relative px-6 py-28">
       <div className="mx-auto max-w-4xl">
-        <SectionLabel index="04" label="Contact" />
+        <SectionLabel index="06" label="Contact" />
         <h2 className="max-w-2xl font-[var(--font-display)] text-3xl font-medium tracking-tight text-ink sm:text-4xl">
           Send it through the real API.
         </h2>
@@ -46,21 +49,21 @@ export function Contact() {
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <ul className="space-y-4 font-mono text-sm">
-            {socials.map((social) => (
+            {(socials ?? []).map((social) => (
               <li key={social.id}>
                 <a
                   href={social.url}
-                  target={social.id === "email" ? undefined : "_blank"}
+                  target={social.platform === "email" ? undefined : "_blank"}
                   rel="noreferrer"
                   className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-ink-muted transition-colors hover:border-signal hover:text-signal"
                 >
                   {social.label}
-                  <span>{social.handle}</span>
+                  <span>{social.url.replace(/^mailto:/, "")}</span>
                 </a>
               </li>
             ))}
             <li className="rounded-lg border border-dashed border-border px-4 py-3 text-ink-faint">
-              {site.location}
+              {location}
             </li>
           </ul>
 

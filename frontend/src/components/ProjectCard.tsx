@@ -1,8 +1,8 @@
-import type { Project } from "@/data/projects";
+import type { Project } from "@/types/content";
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className="group flex flex-col justify-between rounded-lg border border-border bg-surface/40 p-6 transition-colors hover:border-signal-dim">
+    <article className="group flex flex-col justify-between rounded-lg border border-border bg-surface/40 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-signal-dim hover:shadow-[0_12px_32px_-14px_rgba(94,234,212,0.15)]">
       <div>
         <div className="flex items-center justify-between">
           <h3 className="font-[var(--font-display)] text-xl text-ink">{project.title}</h3>
