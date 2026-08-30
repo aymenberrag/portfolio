@@ -10,6 +10,7 @@ import { ResourceManagerPage } from "@/components/admin/ResourceManagerPage";
 import { PublicPortfolio } from "@/pages/PublicPortfolio";
 import { AdminLogin } from "@/pages/admin/AdminLogin";
 import { DashboardHome } from "@/pages/admin/DashboardHome";
+import { MessagesPage } from "@/pages/admin/MessagesPage";
 import { ProfilePage } from "@/pages/admin/ProfilePage";
 import { SettingsPage } from "@/pages/admin/SettingsPage";
 
@@ -37,6 +38,16 @@ export default function App() {
                   <ProtectedRoute>
                     <AdminLayout>
                       <DashboardHome />
+                    </AdminLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/dashboard/messages"
+                element={
+                  <ProtectedRoute>
+                    <AdminLayout>
+                      <MessagesPage />
                     </AdminLayout>
                   </ProtectedRoute>
                 }

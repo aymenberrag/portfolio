@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   FiGrid,
   FiFolder,
@@ -12,12 +13,15 @@ import {
   FiSettings,
   FiLogOut,
   FiExternalLink,
+  FiMail,
 } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { getUnreadCount } from "@/lib/adminApi";
 
 const navItems = [
   { to: "/admin/dashboard", label: "Overview", icon: FiGrid, end: true },
+  { to: "/admin/dashboard/messages", label: "Messages", icon: FiMail },
   { to: "/admin/dashboard/projects", label: "Projects", icon: FiFolder },
   { to: "/admin/dashboard/skills", label: "Skills", icon: FiCode },
   { to: "/admin/dashboard/experience", label: "Experience", icon: FiBriefcase },
@@ -32,6 +36,18 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { show } = useToast();
+
+  // Polled lightly rather than pushed — simplest thing that keeps the
+  // badge roughly current without adding websockets for a single-admin
+  // dashboard. Every mutation on the Messages page also invalidates this
+  // key directly, so it updates immediately for the person causing the
+  // change; polling just covers messages arriving from a live visitor.
+  const { data: unreadData } = useQuery({
+    queryKey: ["admin", "messages", "unread-count"],
+    queryFn: getUnreadCount,
+    refetchInterval: 30_000,
+  });
+  const unreadCount = unreadData?.unreadCount ?? 0;
 
   const handleLogout = async () => {
     await logout();
@@ -62,6 +78,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             >
               <item.icon className="h-4 w-4 shrink-0" aria-hidden />
               {item.label}
+              {item.to === "/admin/dashboard/messages" && unreadCount > 0 && (
+                <span className="ml-auto rounded-full bg-signal px-2 py-0.5 font-mono text-[10px] text-bg">
+                  {unreadCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

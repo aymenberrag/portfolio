@@ -77,6 +77,40 @@ export type Profile = {
   availability: string | null;
 };
 
+export type ContactMessageSummary = {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  preview: string;
+  createdAt: string;
+  isRead: boolean;
+  isReplied: boolean;
+  isArchived: boolean;
+};
+
+export type ContactMessageDetail = {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+  isRead: boolean;
+  isReplied: boolean;
+  repliedAt: string | null;
+  isArchived: boolean;
+};
+
+export type ContactMessagesPage = {
+  items: ContactMessageSummary[];
+  page: number;
+  perPage: number;
+  total: number;
+  totalPages: number;
+  unreadCount: number;
+};
+
 export type SiteSettings = {
   siteTitle: string;
   siteDescription: string;

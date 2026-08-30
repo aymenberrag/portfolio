@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api";
+import type { ContactMessageDetail, ContactMessagesPage } from "@/types/content";
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
 
@@ -171,4 +172,53 @@ export async function uploadImage(file: File): Promise<{ url: string }> {
   const formData = new FormData();
   formData.append("file", file);
   return adminRequest<{ url: string }>("/api/admin/uploads", { method: "POST", body: formData });
+}
+
+// --- Contact message inbox ---------------------------------------------
+// A bespoke set of calls rather than the generic listResource/etc helpers
+// above: this resource is paginated, admin never creates a message, and
+// opening one has a side effect (marks it read) — genuinely different
+// shape from the six list-type content resources.
+
+export function listMessages(params: { page?: number; perPage?: number; archived?: boolean } = {}) {
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.perPage) query.set("perPage", String(params.perPage));
+  if (params.archived) query.set("archived", "true");
+  const qs = query.toString();
+  return adminRequest<ContactMessagesPage>(`/api/admin/messages${qs ? `?${qs}` : ""}`);
+}
+
+export function getUnreadCount() {
+  return adminRequest<{ unreadCount: number }>("/api/admin/messages/unread-count");
+}
+
+export function getMessage(id: number) {
+  // Marks the message read as a side effect on the backend — intentional,
+  // matches "opening a message marks it read".
+  return adminRequest<ContactMessageDetail>(`/api/admin/messages/${id}`);
+}
+
+export function markMessageRead(id: number, read: boolean) {
+  return adminRequest<ContactMessageDetail>(
+    `/api/admin/messages/${id}/${read ? "read" : "unread"}`,
+    { method: "PATCH" },
+  );
+}
+
+export function markMessageArchived(id: number, archived: boolean) {
+  return adminRequest<ContactMessageDetail>(
+    `/api/admin/messages/${id}/${archived ? "archive" : "unarchive"}`,
+    { method: "PATCH" },
+  );
+}
+
+export function markMessageReplied(id: number) {
+  return adminRequest<ContactMessageDetail>(`/api/admin/messages/${id}/replied`, {
+    method: "PATCH",
+  });
+}
+
+export function deleteMessage(id: number) {
+  return adminRequest<void>(`/api/admin/messages/${id}`, { method: "DELETE" });
 }

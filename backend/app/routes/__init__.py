@@ -22,6 +22,7 @@ from app.routes.contact import contact_bp
 from app.routes.ai import ai_bp
 
 from app.routes.admin.auth import auth_bp
+from app.routes.admin.messages import admin_messages_bp
 from app.routes.admin.profile import admin_profile_bp
 from app.routes.admin.settings import admin_settings_bp
 from app.routes.admin.uploads import uploads_bp
@@ -50,6 +51,7 @@ def register_blueprints(app: Flask) -> None:
 
     # --- Admin (all protected via @jwt_required() inside each route) ---
     app.register_blueprint(auth_bp, url_prefix="/api/admin/auth")
+    app.register_blueprint(admin_messages_bp, url_prefix="/api/admin/messages")
     app.register_blueprint(admin_profile_bp, url_prefix="/api/admin/profile")
     app.register_blueprint(admin_settings_bp, url_prefix="/api/admin/settings")
     app.register_blueprint(uploads_bp, url_prefix="/api/admin/uploads")

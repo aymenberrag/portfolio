@@ -2,6 +2,50 @@ from app.extensions import db
 from app.models.contact_message import ContactMessage
 
 
+def test_submission_with_subject_is_persisted(client, app):
+    res = client.post(
+        "/api/contact",
+        json={
+            "name": "Jordan Recruiter",
+            "email": "jordan@example.com",
+            "subject": "Project inquiry",
+            "message": "I would like to work with you on a project.",
+        },
+    )
+    assert res.status_code == 201
+    with app.app_context():
+        saved = db.session.query(ContactMessage).first()
+        assert saved.subject == "Project inquiry"
+
+
+def test_submission_without_subject_defaults_to_empty_string(client, app):
+    res = client.post(
+        "/api/contact",
+        json={
+            "name": "Jordan Recruiter",
+            "email": "jordan@example.com",
+            "message": "No subject provided on purpose.",
+        },
+    )
+    assert res.status_code == 201
+    with app.app_context():
+        saved = db.session.query(ContactMessage).first()
+        assert saved.subject == ""
+
+
+def test_new_messages_are_unread_and_unarchived_by_default(client, app):
+    res = client.post(
+        "/api/contact",
+        json={"name": "Jordan", "email": "jordan@example.com", "message": "A fresh message."},
+    )
+    assert res.status_code == 201
+    with app.app_context():
+        saved = db.session.query(ContactMessage).first()
+        assert saved.is_read is False
+        assert saved.is_archived is False
+        assert saved.is_replied is False
+
+
 def test_valid_submission_is_persisted(client, app):
     res = client.post(
         "/api/contact",

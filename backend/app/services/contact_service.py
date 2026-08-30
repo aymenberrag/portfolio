@@ -14,10 +14,13 @@ def _hash_ip(ip: str | None) -> str | None:
     return hashlib.sha256(ip.encode("utf-8")).hexdigest()
 
 
-def save_contact_message(*, name: str, email: str, message: str, ip: str | None) -> ContactMessage:
+def save_contact_message(
+    *, name: str, email: str, subject: str, message: str, ip: str | None
+) -> ContactMessage:
     record = ContactMessage(
         name=name.strip(),
         email=email.strip().lower(),
+        subject=subject.strip(),
         message=message.strip(),
         ip_hash=_hash_ip(ip),
     )

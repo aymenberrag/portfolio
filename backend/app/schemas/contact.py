@@ -7,6 +7,11 @@ class ContactSchema(Schema):
         validate=validate.Length(min=2, max=120),
     )
     email = fields.Email(required=True, validate=validate.Length(max=255))
+    subject = fields.String(
+        required=False,
+        load_default="",
+        validate=validate.Length(max=200),
+    )
     message = fields.String(
         required=True,
         validate=validate.Length(min=10, max=4000),

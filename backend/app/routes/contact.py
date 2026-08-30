@@ -20,6 +20,7 @@ def submit_contact():
     record = save_contact_message(
         name=payload["name"],
         email=payload["email"],
+        subject=payload.get("subject", ""),
         message=payload["message"],
         ip=request.headers.get("X-Forwarded-For", request.remote_addr),
     )

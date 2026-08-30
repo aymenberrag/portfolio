@@ -7,7 +7,7 @@ import { useProfileQuery, useSocialsQuery } from "@/hooks/usePublicContent";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-const initialForm = { name: "", email: "", message: "", company_website: "" };
+const initialForm = { name: "", email: "", subject: "", message: "", company_website: "" };
 
 export function Contact() {
   const [form, setForm] = useState(initialForm);
@@ -19,6 +19,7 @@ export function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (status === "submitting") return; // belt-and-braces guard against double submission
     setStatus("submitting");
     setErrorMessage("");
     try {
@@ -28,9 +29,7 @@ export function Contact() {
     } catch (err) {
       setStatus("error");
       setErrorMessage(
-        err instanceof ApiError
-          ? err.message
-          : "Something went wrong reaching the server. Try again in a moment.",
+        err instanceof ApiError ? err.message : "Something went wrong. Please try again.",
       );
     }
   };
@@ -94,7 +93,8 @@ export function Contact() {
                 maxLength={120}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal"
+                disabled={status === "submitting"}
+                className="w-full rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal disabled:opacity-50"
               />
             </div>
 
@@ -109,7 +109,22 @@ export function Contact() {
                 maxLength={255}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal"
+                disabled={status === "submitting"}
+                className="w-full rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal disabled:opacity-50"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="subject" className="mb-1.5 block font-mono text-xs text-ink-muted">
+                Subject <span className="text-ink-faint">(optional)</span>
+              </label>
+              <input
+                id="subject"
+                maxLength={200}
+                value={form.subject}
+                onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                disabled={status === "submitting"}
+                className="w-full rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal disabled:opacity-50"
               />
             </div>
 
@@ -125,7 +140,8 @@ export function Contact() {
                 rows={5}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
-                className="w-full resize-none rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal"
+                disabled={status === "submitting"}
+                className="w-full resize-none rounded-md border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-signal disabled:opacity-50"
               />
             </div>
 
@@ -135,12 +151,12 @@ export function Contact() {
               className="w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
               disabled={status === "submitting"}
             >
-              {status === "submitting" ? "Sending…" : "Send message"}
+              {status === "submitting" ? "Sending..." : "Send message"}
             </MagneticButton>
 
             {status === "success" && (
               <p role="status" className="font-mono text-sm text-signal">
-                Sent. I'll get back to you soon.
+                Message sent successfully.
               </p>
             )}
             {status === "error" && (

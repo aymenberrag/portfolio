@@ -46,6 +46,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export type ContactPayload = {
   name: string;
   email: string;
+  subject?: string;
   message: string;
   // Honeypot field — real users never fill this in. If it's non-empty,
   // the backend silently drops the submission as a bot.
